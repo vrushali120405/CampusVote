@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}CampusVote{% endblock %} · CampusVote</title><link rel="stylesheet" href="{% static 'voting/portal.css' %}"></head>
+<body><div class="layout"><aside class="sidebar">
+<a href="{% url 'dashboard' %}" class="brand"><span class="brand-icon">✓</span><span>CampusVote<span class="brand-sub">Student elections</span></span></a>
+<div class="nav-label">Workspace</div>
+<nav class="nav" aria-label="Main navigation">
+{% if portal_admin %}
+<a href="{% url 'admin_panel' %}" {% if request.resolver_match.url_name == 'admin_panel' %}class="current"{% endif %}><span class="nav-symbol">▦</span>Accounts & access</a>
+<a href="{% url 'manage_elections' %}" {% if request.resolver_match.url_name == 'manage_elections' %}class="current"{% endif %}><span class="nav-symbol">▤</span>Elections</a>
+{% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="nav-symbol">⚙</span>System admin</a>{% endif %}
+{% elif user.role == 'candidate' %}
+<a href="{% url 'candidate_dashboard' %}" {% if request.resolver_match.url_name == 'candidate_dashboard' %}class="current"{% endif %}><span class="nav-symbol">▦</span>My campaign</a>
+<a href="{% url 'candidate_profile' %}" {% if request.resolver_match.url_name == 'candidate_profile' %}class="current"{% endif %}><span class="nav-symbol">✎</span>Edit profile</a>
+{% else %}
+<a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="current"{% endif %}><span class="nav-symbol">▦</span>My elections</a>
+{% endif %}
+<a href="{% url 'election_results' %}" {% if 'results' in request.resolver_match.url_name %}class="current"{% endif %}><span class="nav-symbol">▥</span>Results</a>
+<a href="{% url 'change_password' %}" {% if request.resolver_match.url_name == 'change_password' %}class="current"{% endif %}><span class="nav-symbol">◎</span>Change password</a>
+</nav>
+<div class="sidebar-footer"><div class="user"><div class="avatar">{{ user.display_name|slice:":1"|upper }}</div><div><div class="user-name">{{ user.display_name }}</div><div class="subtext" style="color:#a6c5d0">{% if portal_admin %}Administrator{% else %}{{ user.get_role_display }}{% endif %}</div></div></div><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Sign out</button></form></div>
+</aside><main class="main"><header class="topbar"><span class="context">Campus election portal</span><span class="small muted">{{ user.email }}</span></header><div class="content">{% include 'voting/messages.html' %}{% block content %}{% endblock %}<div class="footer-note">CampusVote · Student election management</div></div></main></div></body></html>
